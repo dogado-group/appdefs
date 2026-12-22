@@ -1,3 +1,2 @@
 ---
-# includes the file verbatim, so any {{ }} in it isn't evaluated)
 {{ .Files.Get "manifest.yaml" }}
