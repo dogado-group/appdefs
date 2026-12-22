@@ -1,0 +1,28 @@
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: require-keep-floatingip
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+    - apiGroups: [""]
+      apiVersions: ["v1"]
+      operations: ["CREATE", "UPDATE"]
+      resources: ["services"]
+  matchConditions:
+  # Also match Services changing away from LoadBalancer
+  - name: is-or-was-lb
+    expression: "object.spec.type == 'LoadBalancer' || (oldObject != null && oldObject.spec.type == 'LoadBalancer')"
+  validations:
+  - expression: "object.metadata.?annotations[?'loadbalancer.openstack.org/keep-floatingip'].orValue('') == 'true'"
+    message: "LoadBalancer Services need annotation loadbalancer.openstack.org/keep-floatingip: \"true\""
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: require-keep-floatingip
+spec:
+  policyName: require-keep-floatingip
+  validationActions: ["Deny"]
