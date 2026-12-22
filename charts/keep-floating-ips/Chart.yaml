@@ -1,0 +1,4 @@
+---
+apiVersion: v2
+name: keep-floating-ips
+version: 1.0.0
